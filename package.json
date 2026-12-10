@@ -78,5 +78,9 @@
         "nodemon": "^3.1.11",
         "vite": "^7.2.6",
         "wait-on": "^8.0.1"
+    },
+    "overrides": {
+        "protobufjs": "^7.6.6",
+        "css-what": "^8.1.0"
     }
 }
