@@ -26,6 +26,7 @@ import {
     cleanupSocket as captionsCleanupSocket,
 } from './lib/captions-server.js';
 import { STORAGE_PATHS, validateAndPrepareStoragePaths } from './config/storage-paths.js';
+import { getSpawnPointFromWorldConfig } from './lib/world-spawn.js';
 import { MODEL_UPLOAD_MAX_BYTES } from './lib/model-upload-max-bytes.js';
 import cookieParser from 'cookie-parser';
 import { parse as parseCookieHeader } from 'cookie';
@@ -592,6 +593,16 @@ function clampPlayerFeetYForWorld(worldConfig, feetY) {
  */
 function setPhysicsAssistGrace(socket) {
     socket.data.physicsAssistGraceUntil = Date.now() + PHYSICS_ASSIST_GRACE_MS;
+}
+
+/**
+ * @param {string} worldId
+ * @returns {{ x: number, y: number, z: number }}
+ */
+function getWorldSpawnPoint(worldId) {
+    const worlds = readWorlds();
+    const wcfg = worlds[worldId];
+    return getSpawnPointFromWorldConfig(wcfg);
 }
 
 const CHARTS_PATH = STORAGE_PATHS.CHARTS_PATH;
@@ -3447,7 +3458,7 @@ io.on('connection', (socket) => {
             ? (socket.data.adminCameraUsername || allocateStealthGuestUsername())
             : 'Guest',
         isAdmin: isCameraAdmin ? false : !!socket.data.isAdmin,
-        position: { x: 0, y: 2, z: 0 },
+        position: getWorldSpawnPoint(currentRoom),
         rotation: { x: 0, y: 0, z: 0 }, // Euler angles
         quaternion: { x: 0, y: 0, z: 0, w: 1 },
         world: currentRoom,
@@ -4112,7 +4123,7 @@ io.on('connection', (socket) => {
             id: socket.id,
             username: username,
             isAdmin: isCameraAdmin ? false : !!socket.data.isAdmin,
-            position: { x: 0, y: 2, z: 0 },
+            position: getWorldSpawnPoint(newRoom),
             rotation: { x: 0, y: 0, z: 0 },
             quaternion: { x: 0, y: 0, z: 0, w: 1 },
             world: newRoom,
