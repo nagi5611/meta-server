@@ -44,6 +44,7 @@ import {
     applyClientSpawnPlan,
     tryResolveClientSpawn,
 } from '../../lib/client-spawn-registry.js';
+import { applyHomeSpawnPosition } from './home-spawn.js';
 
 const DEFAULT_ROOM = 'lobby';
 
@@ -121,6 +122,8 @@ class MetaverseApp {
         /** ワールド読込完了後に change-world 同期する */
         this._worldReadyForNetwork = false;
         this._networkConnectPendingRoomSync = false;
+        /** ホーム spawn へ足元を揃え済みか */
+        this._homeSpawnApplied = false;
 
         /** 操縦中 updateLocalPlayer 用（カメラ姿勢の再利用バッファ） */
         this._pilotCamPosScratch = new THREE.Vector3();
@@ -145,6 +148,15 @@ class MetaverseApp {
                 console.log('Tab visible - resuming physics');
             }
         });
+    }
+
+    /**
+     * ワールドの spawnPoint（ホーム）へテレポートし、必要なら BVH 上に足元を揃える
+     * @param {{ snapToGround?: boolean, keepPhysicsSuspended?: boolean }} [options]
+     * @returns {boolean}
+     */
+    ensureHomeSpawnPosition(options = {}) {
+        return applyHomeSpawnPosition(this, options);
     }
 
     /**
@@ -180,6 +192,7 @@ class MetaverseApp {
                 this.networkManager?.setWorldViewDisplayReady(false);
             },
             onLoadComplete: async () => {
+                this.ensureHomeSpawnPosition({ snapToGround: true, keepPhysicsSuspended: true });
                 this.networkManager?.setWorldViewDisplayReady(true);
                 await this.networkManager?.flushPendingRemotePlayers();
             },
@@ -388,9 +401,15 @@ class MetaverseApp {
         if (spawnPlan && typeof spawnPlan.yaw === 'number' && Number.isFinite(spawnPlan.yaw)) {
             this.characterController.cameraYaw = (spawnPlan.yaw * Math.PI) / 180;
         }
-        this.characterController.setPosition(spawnPoint.x, spawnPoint.y, spawnPoint.z);
+        this.ensureHomeSpawnPosition({ snapToGround: false, keepPhysicsSuspended: false });
 
-        this.characterController.setPosition(spawnPoint.x, spawnPoint.y, spawnPoint.z);
+        const notifyGameplayInputOrig = this.characterController.notifyGameplayInputIntent.bind(
+            this.characterController
+        );
+        this.characterController.notifyGameplayInputIntent = () => {
+            this.ensureHomeSpawnPosition({ snapToGround: true, keepPhysicsSuspended: false });
+            notifyGameplayInputOrig();
+        };
 
         if (!this.isAdminCameraMode) {
             console.log('Loading player avatar...');
@@ -545,13 +564,7 @@ class MetaverseApp {
                 /* 未ロック時など */
             }
             this.characterController.resetMovement();
-            const sp = this.worldManager.getSpawnPoint();
-            this.characterController.setPosition(sp.x, sp.y, sp.z);
-            this.characterController.resetVelocity();
-            this.playerManager.updateLocalPlayer(
-                { x: sp.x, y: sp.y, z: sp.z },
-                this.characterController.getRotation()
-            );
+            this.ensureHomeSpawnPosition({ snapToGround: true, keepPhysicsSuspended: true });
         });
         this.menuManager.setSceneManager(this.sceneManager);
         this.menuManager.setPlayerManager(this.playerManager);
@@ -658,6 +671,7 @@ class MetaverseApp {
         // 初回操作まで歩行・落下物理を止める（カメラモードは物理なし）
         if (!this.isAdminCameraMode) {
             this.characterController.setSuspendPhysicsUntilGameplayInput(true);
+            this.ensureHomeSpawnPosition({ snapToGround: false, keepPhysicsSuspended: true });
         }
 
         // 表示完了時点でまだ接続中なら1秒待ち、未接続なら接続処理をやり直す
@@ -900,18 +914,8 @@ class MetaverseApp {
             this.aircraftManager.refreshSlotsFromScene();
         }
 
-        // Get new spawn point
-        const spawnPoint = world.spawnPoint;
-
-        // Teleport character to new spawn point
-        this.characterController.setPosition(spawnPoint.x, spawnPoint.y, spawnPoint.z);
-        this.characterController.resetVelocity();
-
-        // Update local player visual
-        this.playerManager.updateLocalPlayer(
-            { x: spawnPoint.x, y: spawnPoint.y, z: spawnPoint.z },
-            this.characterController.getRotation()
-        );
+        this.ensureHomeSpawnPosition({ snapToGround: true, keepPhysicsSuspended: true });
+        const spawnPoint = this.worldManager.getSpawnPoint();
 
         // Notify network manager about world change
         this.networkManager.changeWorld(world.id);
