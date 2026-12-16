@@ -63,7 +63,7 @@
         "multer": "^2.0.2",
         "nipplejs": "^0.10.2",
         "pdfjs-dist": "^4.8.69",
-        "semver": "^7.7.4",
+        "semver": "^7.8.6",
         "sharp": "^0.35.3",
         "socket.io": "^4.7.2",
         "socket.io-client": "^4.8.1",
@@ -77,11 +77,12 @@
     "devDependencies": {
         "concurrently": "^9.1.2",
         "nodemon": "^3.1.11",
-        "vite": "^7.2.6",
+        "vite": "^7.3.8",
         "wait-on": "^8.0.1"
     },
     "overrides": {
         "protobufjs": "^7.6.6",
-        "css-what": "^8.1.0"
+        "css-what": "^8.1.0",
+        "semver": "^7.8.6"
     }
 }
