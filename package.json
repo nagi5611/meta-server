@@ -83,6 +83,7 @@
     "overrides": {
         "protobufjs": "^7.6.6",
         "css-what": "^8.1.0",
-        "semver": "^7.8.6"
+        "semver": "^7.8.6",
+        "axios": "^1.22.0"
     }
 }
