@@ -1,6 +1,6 @@
 // public/pre_xr/js/vr-menu-harness.js — VR クイックメニュー検証（three-mesh-ui + Y ボタン）
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
 import ThreeMeshUI from 'https://cdn.jsdelivr.net/npm/three-mesh-ui@6.5.4/build/three-mesh-ui.module.js';
 
 const FONT_JSON = '/addons/webxr-vr/client/assets/font-msdf/Roboto-msdf.json';
