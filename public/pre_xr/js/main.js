@@ -1,12 +1,12 @@
 // public/pre_xr/js/main.js — XR テストサイトエントリ
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { XRControllerModelFactory } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/webxr/XRControllerModelFactory.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
+import { XRControllerModelFactory } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/webxr/XRControllerModelFactory.js';
 import { InputMonitor } from './input-monitor.js';
 import { PreXrLocomotion } from './locomotion.js';
 import { VrMenuHarness } from './vr-menu-harness.js';
 
-const THREE_CDN = '0.160.0';
+const THREE_CDN = '0.188.0';
 
 /** 簡易 VR 入室ボタン */
 function createVrButton(renderer, domOverlayRoot) {
