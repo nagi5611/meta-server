@@ -1,10 +1,10 @@
 // public/js/login-avatar-picker.js — ログイン: アバター横スクロールカルーセル（中央が選択・CDN の three）
-const THREE_MOD = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const THREE_MOD = 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
 const GLTF_LOADER_MOD =
-    'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+    'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/loaders/GLTFLoader.js';
 const DRACO_LOADER_MOD =
-    'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/DRACOLoader.js';
-const DRACO_DECODER_PATH = 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/';
+    'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/loaders/DRACOLoader.js';
+const DRACO_DECODER_PATH = 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/libs/draco/';
 
 const STYLE_ID = 'login-avatar-picker-carousel-styles';
 
